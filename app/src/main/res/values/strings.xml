@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">DocumentOpenerApp</string>
+    <string name="welcome_message">Welcome to [App Name]</string>
+    <string name="welcome_message_desc">Effortlessly open, edit, and manage your files all in one place.Quickly access files from your device or the cloud with support for multiple formats.</string>
+    <string name="edit_message">Edit with Precision</string>
+    <string name="getStarted_message">Get Started Today!</string>
+    <string name="edit_message_desc">Edit documents, images, and more using our intuitive and feature-rich tools Save your files in various formats and share them instantly with others..</string>
+    <string name="getStarted_message_desc">Start exploring the ultimate file-opening and editing experience.Start exploring the ultimate file-opening and editing experience.Start exploring </string>
+    <string name="home">Home</string>
+    <string name="bookmark">Bookmarks</string>
+    <string name="settings">Setting</string>
+
+</resources>

@@ -1,0 +1,44 @@
+package com.mahmood.documentopenerapp.presentation.screens.onboarding
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun WelcomeScreen(modifier: Modifier = Modifier) {
+    val pages = listOf(
+        OnBoarding.First, OnBoarding.Second, OnBoarding.Third
+    )
+
+    val pagerState = rememberPagerState(initialPage = 0) {
+        pages.size
+    }
+
+    Column(modifier = Modifier.fillMaxSize(),
+    ) {
+        HorizontalPager(
+            modifier = Modifier.weight(10f),
+            state = pagerState, verticalAlignment = Alignment.Top
+        ) { position ->
+            PagerScreen(
+                onBoardingPage = pages[position],
+                pagerState = pagerState,
+                modifier = modifier,
+            )
+        }
+
+
+    }
+}
+@Preview(showBackground = true)
+@Composable
+fun WelcomeScreenPreview() {
+    WelcomeScreen()
+}
