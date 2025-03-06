@@ -10,13 +10,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import com.mahmood.documentopenerapp.presentation.bottomBar.BottomBar
-import com.mahmood.documentopenerapp.presentation.screens.bookmark.BookMarkScreen
+import com.mahmood.documentopenerapp.presentation.screens.bookmark.BookmarkScreen
 import com.mahmood.documentopenerapp.presentation.screens.home.HomeScreen
 import com.mahmood.documentopenerapp.presentation.screens.settings.SettingsScreen
+import com.mahmood.documentopenerapp.presentation.viewModel.FileViewModel
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier,
-               navController: NavHostController
+               navController: NavHostController,
+               viewModel: FileViewModel
                ) {
     var selectedItemIndex by rememberSaveable {
         mutableStateOf(0)
@@ -31,8 +33,16 @@ fun MainScreen(modifier: Modifier = Modifier,
 
     ){paddingValues->
         when (selectedItemIndex) {
-            0 -> HomeScreen(Modifier.padding(paddingValues))
-            1 -> BookMarkScreen(Modifier.padding(paddingValues))
+            0 -> HomeScreen(
+                Modifier.padding(paddingValues),
+                viewModel = viewModel,
+                navController = navController
+            )
+            1 -> BookmarkScreen(
+                Modifier.padding(paddingValues),
+                navController = navController,
+                viewModel = viewModel
+            )
             2 -> SettingsScreen(
                 Modifier.padding(paddingValues),
                 navController = navController

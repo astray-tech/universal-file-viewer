@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
 import com.mahmood.documentopenerapp.presentation.topbar.CenterAlignedTopBar
 import com.mahmood.documentopenerapp.R
 import com.mahmood.documentopenerapp.presentation.bottomsheets.CropModeBottomSheet
@@ -21,7 +22,7 @@ import com.mahmood.documentopenerapp.presentation.bottomsheets.DefaultDocsBottom
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScanSetting(modifier: Modifier = Modifier) {
+fun ScanSetting(modifier: Modifier = Modifier,navController: NavHostController) {
 
     val sheetState = rememberModalBottomSheetState(
     )
@@ -31,7 +32,8 @@ fun ScanSetting(modifier: Modifier = Modifier) {
     Scaffold(
         topBar = {
             CenterAlignedTopBar(
-                title = "Scan Settings"
+                title = "Scan Settings",
+                navController = navController
             )
         },
         containerColor = Color.White

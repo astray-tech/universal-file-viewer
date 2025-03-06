@@ -14,11 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CenterAlignedTopBar(modifier: Modifier = Modifier,
-                        title: String
+                        title: String,
+                        navController: NavHostController
                         ) {
 
     CenterAlignedTopAppBar(
@@ -26,11 +28,15 @@ fun CenterAlignedTopBar(modifier: Modifier = Modifier,
             containerColor = Color(0xFFFFFFFF)
         ),
         title = { Text(title,
-            fontSize = 24.sp
+            fontSize = 24.sp,
+            color = Color.Black,
         ) },
         navigationIcon = {
-            IconButton(onClick = { /* Handle back navigation */ }) {
+            IconButton(onClick = {
+                navController.navigateUp()
+            }) {
                 Icon(Icons.Filled.ArrowBack, contentDescription = "Back",
+                    tint = Color.Black,
                     )
             }
         },

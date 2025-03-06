@@ -9,32 +9,43 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import com.mahmood.documentopenerapp.objects.OnboardingDataStore
+import com.mahmood.documentopenerapp.presentation.navigation.Screens
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PagerScreen(modifier: Modifier = Modifier, onBoardingPage: OnBoarding, pagerState: PagerState) {
+fun PagerScreen(modifier: Modifier = Modifier, onBoardingPage: OnBoarding, pagerState: PagerState,navController : NavHostController) {
+
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxSize()
             .background(
                 color = Color.White
-            ),
+            )
+            .navigationBarsPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
 
     ) {
@@ -54,6 +65,7 @@ fun PagerScreen(modifier: Modifier = Modifier, onBoardingPage: OnBoarding, pager
                 .padding(horizontal = 16.dp), // Add some horizontal padding for better spacing
             text = stringResource(id = onBoardingPage.title),
             fontWeight = FontWeight.Bold,
+            color = Color.Black,
             textAlign = TextAlign.Center,
             fontSize = 24.sp // Set a larger font size for the title
         )
@@ -67,6 +79,8 @@ fun PagerScreen(modifier: Modifier = Modifier, onBoardingPage: OnBoarding, pager
                 ,
             text = stringResource(id = onBoardingPage.desc),
             fontWeight = FontWeight.Medium,
+            color = Color.Black,
+
             textAlign = TextAlign.Center,
             fontSize = 16.sp // Set a smaller font size for the description
         )
@@ -80,7 +94,19 @@ fun PagerScreen(modifier: Modifier = Modifier, onBoardingPage: OnBoarding, pager
         SkipOrFinishButton(
             pagerState = pagerState,
             modifier = modifier,
-            onClick = {},
+            onClick = {
+                if (pagerState.currentPage == 2) {
+                    navController.navigate(Screens.MainScreen.route)
+                } else {
+                    // Scroll to the next page
+                    scope.launch{
+                        OnboardingDataStore.saveOnboardingStatus(context, true)
+
+                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
+
+                    }
+                }
+            },
         )
 
     }

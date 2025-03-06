@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">DocumentOpenerApp</string>
+    <string name="welcome_message">Ласкаво просимо до [App Name]</string>
+    <string name="welcome_message_desc">Легко відкривайте, редагуйте та керуйте своїми файлами в одному місці. Швидкий доступ до файлів з пристрою або хмари з підтримкою різних форматів.</string>
+    <string name="edit_message">Редагуйте з точністю</string>
+    <string name="getStarted_message">Почніть зараз!</string>
+    <string name="edit_message_desc">Редагуйте документи, зображення та інші файли за допомогою наших зручних та багатофункціональних інструментів. Зберігайте файли у різних форматах і миттєво діліться ними.</string>
+    <string name="getStarted_message_desc">Почніть досліджувати найкращий досвід відкриття та редагування файлів.</string>
+    <string name="home">Головна</string>
+    <string name="bookmark">Закладки</string>
+    <string name="settings">Налаштування</string>
+    <string name="all_files">Усі файли</string>
+    <string name="pdf">PDF</string>
+    <string name="excel_sheet">Таблиця Excel</string>
+    <string name="word">Word</string>
+    <string name="ppt">PowerPoint</string>
+    <string name="image">Зображення</string>
+    <string name="txt">TXT</string>
+    <string name="gif">GIF</string>
+    <string name="json">JSON</string>
+    <string name="videos">Відео</string>
+    <string name="document">Документ</string>
+    <string name="tools">Інструменти</string>
+    <string name="img_to_pdf">IMG у PDF</string>
+    <string name="pdf_to_img">PDF у IMG</string>
+    <string name="search_field_text">Пошук файлу, шаблону, інструменту…</string>
+    <string name="language_indonesia">Індонезія</string>
+    <string name="language_english">Англійська (США)</string>
+    <string name="language_thailand">Таїланд</string>
+    <string name="language_ukraine">Україна</string>
+    <string name="submit">Надіслати</string>
+</resources>

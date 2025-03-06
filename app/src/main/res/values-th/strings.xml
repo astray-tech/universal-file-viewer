@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">DocumentOpenerApp</string>
+    <string name="welcome_message">ยินดีต้อนรับสู่ [App Name]</string>
+    <string name="welcome_message_desc">เปิด แก้ไข และจัดการไฟล์ของคุณได้อย่างง่ายดายในที่เดียว เข้าถึงไฟล์จากอุปกรณ์หรือคลาวด์ได้อย่างรวดเร็ว รองรับหลายรูปแบบไฟล์</string>
+    <string name="edit_message">แก้ไขอย่างแม่นยำ</string>
+    <string name="getStarted_message">เริ่มต้นวันนี้!</string>
+    <string name="edit_message_desc">แก้ไขเอกสาร รูปภาพ และอื่น ๆ ด้วยเครื่องมือที่ใช้งานง่ายและมีฟีเจอร์ครบครัน บันทึกไฟล์ในหลายรูปแบบและแชร์ให้ผู้อื่นได้ทันที</string>
+    <string name="getStarted_message_desc">เริ่มสำรวจประสบการณ์ที่ดีที่สุดในการเปิดและแก้ไขไฟล์</string>
+    <string name="home">หน้าแรก</string>
+    <string name="bookmark">บุ๊กมาร์ก</string>
+    <string name="settings">การตั้งค่า</string>
+    <string name="all_files">ไฟล์ทั้งหมด</string>
+    <string name="pdf">PDF</string>
+    <string name="excel_sheet">ไฟล์ Excel</string>
+    <string name="word">Word</string>
+    <string name="ppt">PowerPoint</string>
+    <string name="image">รูปภาพ</string>
+    <string name="txt">TXT</string>
+    <string name="gif">GIF</string>
+    <string name="json">JSON</string>
+    <string name="videos">วิดีโอ</string>
+    <string name="document">เอกสาร</string>
+    <string name="tools">เครื่องมือ</string>
+    <string name="img_to_pdf">IMG เป็น PDF</string>
+    <string name="pdf_to_img">PDF เป็น IMG</string>
+    <string name="search_field_text">ค้นหาไฟล์ เทมเพลต เครื่องมือ…</string>
+    <string name="language_indonesia">อินโดนีเซีย</string>
+    <string name="language_english">อังกฤษ (สหรัฐอเมริกา)</string>
+    <string name="language_thailand">ไทย</string>
+    <string name="language_ukraine">ยูเครน</string>
+    <string name="submit">ส่ง</string>
+</resources>

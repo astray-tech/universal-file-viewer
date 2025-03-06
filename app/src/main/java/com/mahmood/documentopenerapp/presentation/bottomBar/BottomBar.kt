@@ -53,7 +53,7 @@ fun BottomBar(modifier: Modifier = Modifier,
 
 
     NavigationBar(
-        containerColor = Color(0xFFE7F3FF)
+        containerColor = Color(0xFFFFFFFF)
     ) {
         items.forEachIndexed { index, item ->
 
@@ -73,11 +73,11 @@ fun BottomBar(modifier: Modifier = Modifier,
                         modifier = Modifier.size(26.dp),
                     )
                 },
-                alwaysShowLabel = false,
+                alwaysShowLabel = true,
                 label = {
                     Text(
                         text = item.label,
-                        color = colorResource(id = R.color.dark_blue)
+                        color = if (selectedItemIndex == index)colorResource(id = R.color.dark_blue) else Color(0xFF4B4B4B)
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(

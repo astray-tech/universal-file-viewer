@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
@@ -24,7 +25,8 @@ fun SettingsItem(
     trailingContent: @Composable () -> Unit = {
         Icon(
             Icons.Filled.KeyboardArrowRight,
-            contentDescription = null
+            contentDescription = null,
+            tint = Color.Black
         )
     },
     onClick: () -> Unit = {}
@@ -38,7 +40,9 @@ fun SettingsItem(
     ) {
         Image(painter = painterResource(icon), contentDescription = null)
         Spacer(modifier = Modifier.width(16.dp))
-        Text(text = text, modifier = Modifier.weight(1f))
+        Text(text = text, modifier = Modifier.weight(1f),
+            color = Color.Black
+            )
         trailingContent()
     }
 }

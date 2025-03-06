@@ -1,3 +1,7 @@
 package com.mahmood.documentopenerapp.domain.model
 
-data class LanguageItem(val name: String, val flagIcon: Int)
+data class LanguageItem(
+    val code: String,        // Language code (e.g., "en", "id", "th", "uk")
+    val nameResId: Int,      // Resource ID for the language name
+    val flagIcon: Int        // Resource ID for the flag icon
+)

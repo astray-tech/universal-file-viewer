@@ -9,10 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavHostController
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun WelcomeScreen(modifier: Modifier = Modifier) {
+fun WelcomeScreen(modifier: Modifier = Modifier,navController: NavHostController) {
     val pages = listOf(
         OnBoarding.First, OnBoarding.Second, OnBoarding.Third
     )
@@ -31,6 +32,7 @@ fun WelcomeScreen(modifier: Modifier = Modifier) {
                 onBoardingPage = pages[position],
                 pagerState = pagerState,
                 modifier = modifier,
+                navController = navController,
             )
         }
 
@@ -40,5 +42,5 @@ fun WelcomeScreen(modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun WelcomeScreenPreview() {
-    WelcomeScreen()
+//    WelcomeScreen()
 }

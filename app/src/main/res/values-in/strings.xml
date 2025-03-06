@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">DocumentOpenerApp</string>
+    <string name="welcome_message">Selamat Datang di [App Name]</string>
+    <string name="welcome_message_desc">Buka, edit, dan kelola file Anda dengan mudah di satu tempat. Akses cepat ke file dari perangkat atau cloud dengan dukungan berbagai format.</string>
+    <string name="edit_message">Edit dengan Presisi</string>
+    <string name="getStarted_message">Mulai Sekarang!</string>
+    <string name="edit_message_desc">Edit dokumen, gambar, dan lainnya menggunakan alat kami yang intuitif dan kaya fitur. Simpan file Anda dalam berbagai format dan bagikan langsung dengan orang lain.</string>
+    <string name="getStarted_message_desc">Mulai jelajahi pengalaman terbaik dalam membuka dan mengedit file.</string>
+    <string name="home">Beranda</string>
+    <string name="bookmark">Penanda</string>
+    <string name="settings">Pengaturan</string>
+    <string name="all_files">Semua File</string>
+    <string name="pdf">PDF</string>
+    <string name="excel_sheet">Lembar Excel</string>
+    <string name="word">Word</string>
+    <string name="ppt">PowerPoint</string>
+    <string name="image">Gambar</string>
+    <string name="txt">TXT</string>
+    <string name="gif">GIF</string>
+    <string name="json">JSON</string>
+    <string name="videos">Video</string>
+    <string name="document">Dokumen</string>
+    <string name="tools">Alat</string>
+    <string name="img_to_pdf">IMG ke PDF</string>
+    <string name="pdf_to_img">PDF ke IMG</string>
+    <string name="search_field_text">Cari file, template, alat…</string>
+    <string name="language_indonesia">Indonesia</string>
+    <string name="language_english">Inggris (AS)</string>
+    <string name="language_thailand">Thailand</string>
+    <string name="language_ukraine">Ukraina</string>
+    <string name="submit">Kirim</string>
+</resources>

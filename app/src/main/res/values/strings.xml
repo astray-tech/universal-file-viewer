@@ -9,5 +9,25 @@
     <string name="home">Home</string>
     <string name="bookmark">Bookmarks</string>
     <string name="settings">Setting</string>
+    <string name="all_files">All files</string>
+    <string name="pdf">PDF</string>
+    <string name="excel_sheet">Excel Sheet</string>
+    <string name="word">Word</string>
+    <string name="ppt">Power point</string>
+    <string name="image">Image</string>
+    <string name="txt">TXT</string>
+    <string name="gif">GIF</string>
+    <string name="json">JSON</string>
+    <string name="videos">Videos</string>
+    <string name="document">Document</string>
+    <string name="tools">Tools</string>
+    <string name="img_to_pdf">IMG to PDF</string>
+    <string name="pdf_to_img">PDF to IMG</string>
+    <string name="search_field_text">Search file,template,tool…</string>
+    <string name="language_indonesia">Indonesia</string>
+    <string name="language_english">English (US)</string>
+    <string name="language_thailand">Thailand</string>
+    <string name="language_ukraine">Ukraine</string>
+    <string name="submit">Submit</string>
 
 </resources>
