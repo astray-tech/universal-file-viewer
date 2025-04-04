@@ -61,6 +61,11 @@ class MainActivity : AppCompatActivity() {
 
 }
 
+fun get (){
+
+
+}
+
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     Text(
