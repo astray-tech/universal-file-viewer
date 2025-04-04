@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.mahmood.documentopenerapp.R
+import com.mahmood.documentopenerapp.ads.AdManager
 import com.mahmood.documentopenerapp.data.repositoryImpl.FileRepositoryImpl
 import com.mahmood.documentopenerapp.presentation.screens.bookmark.TabItem
 import com.mahmood.documentopenerapp.presentation.screens.documents_screen.DocumentRow
@@ -58,6 +59,7 @@ fun BookMarkSearchScreen(
 ) {
     val context = LocalContext.current
     val fileRepository = FileRepositoryImpl(context)
+    val adManager = remember { AdManager(context) }
 
     // State for search query
     var searchQuery by remember { mutableStateOf("") }
@@ -240,7 +242,8 @@ fun BookMarkSearchScreen(
                             navController = navController,
                             viewModel = viewModel,
                             fileRepository = fileRepository,
-                            isBookmarkScreen = false
+                            isBookmarkScreen = false,
+                            adManager = adManager
                         )
                     }
                 }

@@ -5,28 +5,27 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mahmood.documentopenerapp.data.repositoryImpl.FileRepositoryImpl
 import com.mahmood.documentopenerapp.domain.model.FileInfo
 import com.mahmood.documentopenerapp.domain.model.FileStats
 import com.mahmood.documentopenerapp.domain.repository.BookmarkRepository
-import com.mahmood.documentopenerapp.domain.usecase.GetFileStatsUseCase
-import com.mahmood.documentopenerapp.domain.usecase.GetFilesWithUriUseCase
 import com.mahmood.documentopenerapp.domain.usecase.toFileInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class FileViewModel(
     private val fileRepository: FileRepositoryImpl,
-    private val bookmarkRepository: BookmarkRepository
+    private val bookmarkRepository: BookmarkRepository,
 ) : ViewModel()
 {
+
     private val _fileStats = MutableStateFlow(FileStats())
     val fileStats: StateFlow<FileStats> = _fileStats
 
@@ -50,8 +49,13 @@ class FileViewModel(
     private val _sortByLatest = MutableStateFlow(false)
     val sortByLatest: StateFlow<Boolean> = _sortByLatest
 
+    // Cache to avoid redundant loads
+    private val fileCache = mutableMapOf<String, List<FileInfo>>()
+
     init {
         viewModelScope.launch {
+
+
             bookmarkRepository.allBookmarks.collect { bookmarks ->
                 _bookmarkedFiles.value = bookmarks.map { it.toFileInfo() }
             }
@@ -59,46 +63,56 @@ class FileViewModel(
     }
 
     fun loadFileStats() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val stats = fileRepository.getFileStats()
-            _fileStats.value = stats
-            Log.d("FileViewModel", "File stats loaded - Images: ${stats.imageCount}, GIFs: ${stats.gifCount}")
+            withContext(Dispatchers.Main) {
+                _fileStats.value = stats
+                Log.d("FileViewModel", "File stats loaded - Images: ${stats.imageCount}, GIFs: ${stats.gifCount}")
+            }
         }
     }
+    fun removeFileFromCurrentList(fileInfo: FileInfo) {
+        _files.value = _files.value.filter { it.uri != fileInfo.uri }
+    }
+    // Add this to FileViewModel
+    fun forceRefresh(fileType: String) {
+        // Clear the cache for this type
+        fileCache.remove(fileType)
 
+        // Reload files of this type
+        viewModelScope.launch {
+            loadFilesByType(fileType)
+        }
+
+        // Also refresh file stats
+        loadFileStats()
+    }
     fun loadFilesByType(type: String) {
-        // Don't reload if we already have files
-        if (_files.value.isNotEmpty() && type == "*/*") {
-            return
+        // Check if we already have this type in cache
+        fileCache[type]?.let { cachedFiles ->
+            if (cachedFiles.isNotEmpty()) {
+                _files.value = cachedFiles
+                return
+            }
         }
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _isLoading.value = true
-                Log.d("FileViewModel", "Loading files of type $type")
+                withContext(Dispatchers.Main) {
+                    _isLoading.value = true
+                }
 
+                Log.d("FileViewModel", "Loading files of type $type")
                 val result = fileRepository.getFilesByType(type)
+
+                // Cache the results
+                fileCache[type] = result
 
                 withContext(Dispatchers.Main) {
                     _files.value = result
                     _isLoading.value = false
 
-                    // Debug logs to help identify the issue
                     Log.d("FileViewModel", "Loaded ${result.size} files of type $type")
-
-                    if (type == "image/*" && result.isEmpty()) {
-                        Log.w("FileViewModel", "No image files found despite image count being ${_fileStats.value.imageCount}")
-                    }
-
-                    if (type == "image/*" || type == "*/*") {
-                        // Log the types of images we found
-                        val imageTypes = result
-                            .filter { it.mimeType.startsWith("image/") }
-                            .groupBy { it.mimeType }
-                            .mapValues { it.value.size }
-
-                        Log.d("FileViewModel", "Image breakdown: $imageTypes")
-                    }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
@@ -110,10 +124,7 @@ class FileViewModel(
         }
     }
 
-    fun refreshFiles(fileType: String) {
-        _files.value = emptyList() // Clear existing files
-        loadFilesByType(fileType)
-    }
+
 
     // Bookmark specific functions
     fun loadBookmarksByType(type: String) {
@@ -196,6 +207,14 @@ class FileViewModel(
             context.startActivity(Intent.createChooser(shareIntent, "Share files"))
         }
     }
-}
 
+    // Clear cache when ViewModel is cleared
+    override fun onCleared() {
+        super.onCleared()
+        fileCache.clear()
+    }
+
+
+
+}
 // ViewModelFactory to provide dependencies

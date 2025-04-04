@@ -17,6 +17,7 @@ sealed class Screens(val route: String) {
     object BookMarkSearchScreen : Screens("bookmark_search_screen")
     object ScanScreen: Screens("scan_screen")
     object PreviewScreen: Screens("preview_screen")
+    object RecycleBinScreen: Screens("recycle_bin_screen")
 
     object DocumentScreen : Screens("document_screen/{fileType}") {
         fun createRoute(fileType: String) = "document_screen/${Uri.encode(fileType)}"

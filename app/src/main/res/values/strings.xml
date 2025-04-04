@@ -29,5 +29,43 @@
     <string name="language_thailand">Thailand</string>
     <string name="language_ukraine">Ukraine</string>
     <string name="submit">Submit</string>
+    <string name="recycle_bin">Recycle Bin</string>
+    <string name="scan_to_pdf">Scan to PDF</string>
+    <string name="search_field_txt">Search file,template,tool…</string>
+    <string name="documents">Documents</string>
+    <string name="no_bookmark_text">Seems like you have not bookmarked </string>
+    <string name="no_bookmark_text_2">anything yet </string>
+    <string name="oh">Oh!</string>
+    <string name="search_bookmarks">Search Bookmarks</string>
+    <string name="keep_screen_on">Keep Screen on</string>
+    <string name="file_manager">File Manager</string>
+    <string name="share_app">Share App</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="language">Language</string>
+    <string name="faq">FAQ</string>
+    <string name="request_new_feature">Request New Feature</string>
+    <string name="about">About</string>
+    <string name="recycle_bin_empty_text">The Recycle bin is empty</string>
+    <string name="file">files</string>
+
+    <string name="recycle_bin_empty_text_desc">File deleted within 30 days can be restored from the recycle bin.</string>
+    <string name="general">General</string>
+    <string name="display">Display</string>
+    <string name="help">Help</string>
+    <string name="exit_text">Are you sure you want to exit ?</string>
+    <string name="faq_1" >What file formats does the app support?</string>
+    <string name="faq_answer_1">The app supports PDF, PPT, XLS, images (JPG, PNG, GIF), videos, JSON, and TXT files.</string>
+    <string name="faq_2" >Can I view password-protected PDFs?</string>
+    <string name="faq_answer_2">No, the app does not currently support viewing password-protected PDFs.</string>
+    <string name="faq_3" >How do I convert an image to a PDF?</string>
+    <string name="faq_answer_3">Select the "Image to PDF" option, choose images, arrange them, and click "Convert."</string>
+    <string name="faq_4" >Can I rename files within the app?</string>
+    <string name="faq_answer_4">Yes! You can rename files directly within the app. Simply select the file and choose the "Rename" option to give it a new name.</string>
+    <string name="faq_5" >Where are my converted PDF files saved?</string>
+    <string name="faq_answer_5">Converted files are saved in your device’s storage under the app’s dedicated folder.</string>
+    <string name="faq_6" >Can I share files directly from the app?</string>
+    <string name="faq_answer_6">Yes, you can share any supported file using the built-in sharing feature.</string>
+    <string name="chinese">Chinese</string>
+    <string name="australia">Australia</string>
 
 </resources>

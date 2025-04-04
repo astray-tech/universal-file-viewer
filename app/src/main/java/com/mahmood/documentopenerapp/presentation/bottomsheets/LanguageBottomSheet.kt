@@ -49,6 +49,8 @@ fun LanguageBottomSheet(
         LanguageItem("en", R.string.language_english, R.drawable.ic_us),
         LanguageItem("th", R.string.language_thailand, R.drawable.ic_thailand),
         LanguageItem("uk", R.string.language_ukraine, R.drawable.ic_ukraine),
+        LanguageItem("zh",R.string.chinese,R.drawable.ic_chinese),
+        LanguageItem("au",R.string.australia,R.drawable.ic_australia)
     )
 
     if (isVisible) {

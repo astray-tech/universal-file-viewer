@@ -1,8 +1,5 @@
 package com.mahmood.documentopenerapp.presentation.topbar
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -12,32 +9,39 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mahmood.documentopenerapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CenterAlignedTopBar(modifier: Modifier = Modifier,
-                        title: String,
-                        navController: NavHostController
-                        ) {
+fun CenterAlignedTopBar(
+    modifier: Modifier = Modifier,
+    title: String,
+    navController: NavHostController
+) {
 
     CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color(0xFFFFFFFF)
         ),
-        title = { Text(title,
-            fontSize = 24.sp,
-            color = Color.Black,
-        ) },
+        title = {
+            Text(
+                title,
+                fontSize = 24.sp,
+                color = Color.Black,
+            )
+        },
         navigationIcon = {
             IconButton(onClick = {
                 navController.navigateUp()
             }) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = "Back",
+                Icon(
+                    painter = painterResource(R.drawable.ic_back),
+                    contentDescription = "Back",
                     tint = Color.Black,
-                    )
+                )
             }
         },
     )

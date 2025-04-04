@@ -39,7 +39,7 @@ fun DotsIndicator(
             Box(
                 modifier = Modifier
                     .padding(2.dp)
-                    .width(if (i == selectedIndex) 33.dp else DotSize)
+                    .width(DotSize)
                     .height(8.dp)
                     .background(color = color, shape = CircleShape)
             )

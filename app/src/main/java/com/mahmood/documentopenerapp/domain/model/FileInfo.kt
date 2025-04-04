@@ -4,7 +4,7 @@ import android.net.Uri
 
 data class FileInfo(
     val name: String,
-    val uri: Uri,
+    @Transient val uri: Uri,
     val mimeType: String,
     val size: Long,
     val lastModified: Long,

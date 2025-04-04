@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mahmood.documentopenerapp.R
 import com.mahmood.documentopenerapp.domain.model.FileInfo
 
@@ -28,31 +29,32 @@ fun RecentSearchItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onSearchClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding( vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = Icons.Default.History,  // Changed to history icon
-            contentDescription = null,
-            tint = Color.Gray
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = query,
-            modifier = Modifier.weight(1f)
-        )
         IconButton(onClick = { onSearchClick() }) {
             Icon(
                 painter = painterResource(R.drawable.ic_search),
                 contentDescription = "Search again",
-                tint = Color(0xFF0554B9)
+                tint = Color(0xFF374151),
+                modifier = Modifier.size(24.dp)
             )
         }
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(
+            text = query,
+            modifier = Modifier.weight(1f),
+            fontSize = 19.sp,
+            color = Color(0xFF161E2E)
+        )
+
         IconButton(onClick = { onDeleteClick() }) {
             Icon(
-                imageVector = Icons.Default.Delete,
+                painter = painterResource(R.drawable.ic_close),
                 contentDescription = "Delete",
-                tint = Color.Gray
+                tint = Color(0xFF374151),
+                modifier = Modifier.size(24.dp)
+
             )
         }
     }

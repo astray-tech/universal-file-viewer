@@ -3,45 +3,64 @@ package com.mahmood.documentopenerapp.data.repositoryImpl
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.documentfile.provider.DocumentFile
 import com.mahmood.documentopenerapp.domain.model.FileInfo
 import com.mahmood.documentopenerapp.domain.model.FileStats
 import com.mahmood.documentopenerapp.domain.repository.FileRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 
 class FileRepositoryImpl(private val context: Context) : FileRepository {
 
-    override suspend fun getFileStats(): FileStats {
-        return FileStats(
-            pdfCount = getFileCount("application/pdf"),
-            pptCount = getFileCount("application/vnd.ms-powerpoint") +
-                    getFileCount("application/vnd.openxmlformats-officedocument.presentationml.presentation"),
-            docCount = getFileCount("application/msword") +
-                    getFileCount("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
-            txtCount = getFileCount("text/plain"),
-            imageCount = getFileCount("image/jpeg") +
-                    getFileCount("image/png") +
-                    getFileCount("image/webp"),
-            gifCount = getFileCount("image/gif"),
-            jsonCount = getFileCount("application/json"),
-            mp4Count = getFileCount("video/mp4"),
-            xlsCount = getFileCount("application/vnd.ms-excel") +
-                    getFileCount("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-            totalSize = 0, // Implement total file size calculation if needed
-            allFilesCount = getAllFileCount()
-        )
-    }
 
+//    private val fileQueryCache = mutableMapOf<String, List<FileInfo>>()
+
+    override suspend fun getFileStats(): FileStats {
+
+
+        return withContext(Dispatchers.IO) {
+
+            FileStats(
+                pdfCount = getFileCount("application/pdf"),
+                pptCount = getFileCount("application/vnd.ms-powerpoint") +
+                        getFileCount("application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+                docCount = getFileCount("application/msword") +
+                        getFileCount("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+                txtCount = getFileCount("text/plain"),
+                imageCount = getFileCount("image/jpeg") +
+                        getFileCount("image/png") +
+                        getFileCount("image/webp"),
+                gifCount = getFileCount("image/gif"),
+                jsonCount = getFileCount("application/json"),
+                mp4Count = getFileCount("video/mp4"),
+                xlsCount = getFileCount("application/vnd.ms-excel") +
+                        getFileCount("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+                totalSize = 0, // Implement total file size calculation if needed
+                allFilesCount = getAllFileCount()
+            ).also {
+            }
+        }
+    }
 
     override suspend fun getFilesByType(type: String): List<FileInfo> {
-        Log.d("FileRepositoryImpl", "Getting files for type: $type")
-        val files = getFilesWithUri(type)
-        Log.d("FileRepositoryImpl", "Found ${files.size} files for type: $type")
-        return files
+        // Return cached results if available
+//        fileQueryCache[type]?.let { return it }
+
+        return withContext(Dispatchers.IO) {
+            Log.d("FileRepositoryImpl", "Getting files for type: $type")
+            val files = getFilesWithUri(type)
+            Log.d("FileRepositoryImpl", "Found ${files.size} files for type: $type")
+
+            files
+        }
     }
 
+    // Other functions remain the same...
     private fun getFileCount(mimeType: String): Int {
         val uri = MediaStore.Files.getContentUri("external")
         val projection = arrayOf(MediaStore.Files.FileColumns._ID)
@@ -60,6 +79,87 @@ class FileRepositoryImpl(private val context: Context) : FileRepository {
         return 0
     }
 
+    private fun getFilesWithUri(mimeType: String): List<FileInfo> {
+        val files = mutableListOf<FileInfo>()
+
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+            // First try the standard approach
+            files.addAll(queryFilesUsingMediaStore(mimeType))
+
+            // Then also check Downloads folder specifically for document files
+            if (mimeType == "application/pdf" ||
+                mimeType.contains("msword") ||
+                mimeType.contains("powerpoint") ||
+                mimeType.contains("excel") ||
+                mimeType == "text/plain" ||
+                mimeType == "application/json") {
+
+                files.addAll(queryFilesUsingDownloads(mimeType))
+            }
+        } else {
+            // Use your existing code for other Android versions
+            files.addAll(queryFilesUsingMediaStore(mimeType))
+        }
+
+        return files
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun queryFilesUsingDownloads(mimeType: String): List<FileInfo> {
+        val files = mutableListOf<FileInfo>()
+
+        try {
+            val uri = MediaStore.Downloads.getContentUri("external")
+            val projection = arrayOf(
+                MediaStore.Downloads.DISPLAY_NAME,
+                MediaStore.Downloads._ID,
+                MediaStore.Downloads.SIZE,
+                MediaStore.Downloads.DATE_MODIFIED,
+                MediaStore.Downloads.MIME_TYPE
+            )
+
+            val selection = when {
+                mimeType == "*/*" -> null
+                else -> "${MediaStore.Downloads.MIME_TYPE} = ?"
+            }
+
+            val selectionArgs = when {
+                mimeType == "*/*" -> null
+                else -> arrayOf(mimeType)
+            }
+
+            context.contentResolver.query(
+                uri,
+                projection,
+                selection,
+                selectionArgs,
+                "${MediaStore.Downloads.DATE_MODIFIED} DESC"
+            )?.use { cursor ->
+                val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DISPLAY_NAME)
+                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
+                val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Downloads.SIZE)
+                val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DATE_MODIFIED)
+                val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Downloads.MIME_TYPE)
+
+                while (cursor.moveToNext()) {
+                    val name = cursor.getString(nameColumn)
+                    val id = cursor.getLong(idColumn)
+                    val size = cursor.getLong(sizeColumn)
+                    val lastModified = cursor.getLong(dateColumn) * 1000
+                    val fileMimeType = cursor.getString(mimeColumn) ?: "unknown"
+
+                    val contentUri = ContentUris.withAppendedId(uri, id)
+                    val lastViewed = getLastViewedTime(contentUri.toString())
+
+                    files.add(FileInfo(name, contentUri, fileMimeType, size, lastModified, null, lastViewed))
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("FileRepositoryImpl", "Error querying downloads: ${e.message}", e)
+        }
+
+        return files
+    }
     private fun getAllFileCount(): Int {
         val uri = MediaStore.Files.getContentUri("external")
         val projection = arrayOf(MediaStore.Files.FileColumns._ID)
@@ -97,9 +197,8 @@ class FileRepositoryImpl(private val context: Context) : FileRepository {
         }
         return 0
     }
-
-
-    private fun getFilesWithUri(mimeType: String): List<FileInfo> {
+    private fun queryFilesUsingMediaStore(mimeType: String): List<FileInfo> {
+        // Your existing getFilesWithUri code goes here
         val uri = MediaStore.Files.getContentUri("external")
         val projection = arrayOf(
             MediaStore.Files.FileColumns.DISPLAY_NAME,
@@ -114,14 +213,8 @@ class FileRepositoryImpl(private val context: Context) : FileRepository {
 
         when (mimeType) {
             "image/*" -> {
-                // Include all image types except GIF (since GIF has its own category in UI)
                 selection = "${MediaStore.Files.FileColumns.MIME_TYPE} LIKE ? AND ${MediaStore.Files.FileColumns.MIME_TYPE} != ?"
                 selectionArgs = arrayOf("image/%", "image/gif")
-
-                // Or alternatively, if you want to explicitly list image types:
-                // selection = "${MediaStore.Files.FileColumns.MIME_TYPE} IN (?,?,?)"
-                // selectionArgs = arrayOf("image/jpeg", "image/png", "image/webp")
-
                 Log.d("FileRepositoryImpl", "Using image query: $selection with args: ${selectionArgs.joinToString()}")
             }
             "application/vnd.ms-powerpoint" -> {
@@ -199,24 +292,17 @@ class FileRepositoryImpl(private val context: Context) : FileRepository {
                     val name = cursor.getString(nameColumn)
                     val id = cursor.getLong(idColumn)
                     val size = cursor.getLong(sizeColumn)
-                    val lastModified = cursor.getLong(dateColumn)
+                    val lastModified = cursor.getLong(dateColumn) * 1000 // Convert to milliseconds if needed
                     val fileMimeType = cursor.getString(mimeColumn) ?: "unknown"
 
                     // Generate content URI
                     val contentUri = ContentUris.withAppendedId(uri, id)
 
-                    // Try to construct file path
-                    val pathColumn = cursor.getColumnIndex(MediaStore.Files.FileColumns.RELATIVE_PATH)
-                    val absolutePath = if (pathColumn != -1 && !cursor.isNull(pathColumn)) {
-                        val relativePath = cursor.getString(pathColumn)
-                        "/storage/emulated/0/$relativePath$name"
-                    } else {
-                        getRealPathFromUri(context, contentUri) ?: "Unknown Location"
-                    }
-
+                    // Get last viewed time efficiently
                     val lastViewed = getLastViewedTime(contentUri.toString())
 
-                    files.add(FileInfo(name, contentUri, fileMimeType, size, lastModified, absolutePath, lastViewed))
+                    // Create FileInfo without trying to get real path for better performance
+                    files.add(FileInfo(name, contentUri, fileMimeType, size, lastModified, null, lastViewed))
                 }
             }
         } catch (e: Exception) {
@@ -226,6 +312,8 @@ class FileRepositoryImpl(private val context: Context) : FileRepository {
         return files
     }
 
+
+    // This method is expensive - avoid calling it for every file
     fun getRealPathFromUri(context: Context, uri: Uri): String? {
         val projection = arrayOf(MediaStore.Files.FileColumns.DATA)
         context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
@@ -247,5 +335,7 @@ class FileRepositoryImpl(private val context: Context) : FileRepository {
     fun updateLastViewedTime(uriString: String) {
         val prefs = context.getSharedPreferences("file_view_history", Context.MODE_PRIVATE)
         prefs.edit().putLong(uriString, System.currentTimeMillis()).apply()
+
     }
+
 }

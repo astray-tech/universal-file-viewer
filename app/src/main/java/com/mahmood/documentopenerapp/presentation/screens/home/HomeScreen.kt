@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,13 +24,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -50,6 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
@@ -58,16 +64,15 @@ import com.mahmood.documentopenerapp.domain.model.HomeItem
 import com.mahmood.documentopenerapp.presentation.navigation.Screens
 import com.mahmood.documentopenerapp.presentation.screens.dialog.PermissionDialog
 import com.mahmood.documentopenerapp.presentation.viewModel.FileViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: FileViewModel,
-    navController: NavHostController
+    navController: NavHostController,
+    isAdVisible: Boolean = false
 ) {
     val context = LocalContext.current
     val showDialog = remember { mutableStateOf(false) }
@@ -75,12 +80,81 @@ fun HomeScreen(
     val refreshing = remember { mutableStateOf(false) }
     val isRefreshing by rememberUpdatedState(refreshing.value) // Ensure UI updates properly
     val scope = rememberCoroutineScope()
+
+    // Add a state to track if we're returning from permission settings
+    val hasRequestedPermission = remember { mutableStateOf(false) }
+    val allFilesString = stringResource(R.string.all_files)
+    val imageString = stringResource(R.string.image)
+    val pptString = stringResource(R.string.ppt)
+    val txtString = stringResource(R.string.txt)
+    val pdfString = stringResource(R.string.pdf)
+    val excelSheetString = stringResource(R.string.excel_sheet)
+    val wordString = stringResource(R.string.word)
+    val gifString = stringResource(R.string.gif)
+    val jsonString = stringResource(R.string.json)
+    val videosString = stringResource(R.string.videos)
+    val imgToPdf = stringResource(R.string.img_to_pdf)
+    val pdfToImg = stringResource(R.string.pdf_to_img)
+    val scanToPdf = stringResource(R.string.scan_to_pdf)
+    val recycleBin = stringResource(R.string.recycle_bin)
     // Request Storage Permissions
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                // Check if we're returning from a permission request
+                if (hasRequestedPermission.value) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        if (Environment.isExternalStorageManager()) {
+                            // Reset permission request flag
+                            hasRequestedPermission.value = false
+                            // Load files explicitly when returning with permission
+                            viewModel.loadFileStats()
+                        }
+                    } else {
+                        if (ContextCompat.checkSelfPermission(
+                                context, Manifest.permission.READ_EXTERNAL_STORAGE
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            // Reset permission request flag
+                            hasRequestedPermission.value = false
+                            // Load files explicitly when returning with permission
+                            viewModel.loadFileStats()
+                        }
+                    }
+                } else {
+                    // Regular resume, check permissions and load if granted
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        if (Environment.isExternalStorageManager()) {
+                            viewModel.loadFileStats()
+                        } else {
+                            showDialog.value = true
+                        }
+                    } else {
+                        if (ContextCompat.checkSelfPermission(
+                                context, Manifest.permission.READ_EXTERNAL_STORAGE
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            viewModel.loadFileStats()
+                        }
+                    }
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
     LaunchedEffect(Unit) {
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
                 if (!Environment.isExternalStorageManager()) {
                     showDialog.value = true
+                } else {
+                    // Load files immediately if we already have permission
+                    viewModel.loadFileStats()
                 }
             }
 
@@ -100,6 +174,9 @@ fun HomeScreen(
                         ),
                         100
                     )
+                } else {
+                    // Load files immediately if we already have permission
+                    viewModel.loadFileStats()
                 }
             }
         }
@@ -109,6 +186,9 @@ fun HomeScreen(
         PermissionDialog(
             onDismiss = { showDialog.value = false },
             onConfirm = {
+                // Set flag that we've requested permissions
+                hasRequestedPermission.value = true
+
                 val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
                     data = Uri.parse("package:${context.packageName}")
                 }
@@ -120,11 +200,6 @@ fun HomeScreen(
 
     // Observe File Stats
     val fileStats by viewModel.fileStats.collectAsState()
-
-    // Load Data Initially
-    LaunchedEffect(Unit) {
-        viewModel.loadFileStats()
-    }
 
     // Handle Refresh
     LaunchedEffect(isRefreshing) {
@@ -144,14 +219,12 @@ fun HomeScreen(
         }
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.White)
             ) {
-
-                // Search Bar
+                // Search Bar and Top Banner
                 Box(
                     modifier = Modifier
                         .height(238.dp) // Blue background height
@@ -159,15 +232,14 @@ fun HomeScreen(
                         .background(
                             brush = Brush.linearGradient(
                                 colors = listOf(Color(0xFF0554B9), Color(0xFF022653)),
-                                start = Offset(0f, 0f), // Top-left corner
-                                end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY) // Bottom-right corner
+                                start = Offset(0f, 0f),
+                                end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
                             )
                         )
                 ) {
                     Column(
                         modifier = Modifier.padding(top = 60.dp)
                     ) {
-
                         Row(
                             modifier = Modifier
                                 .padding(horizontal = 8.dp)
@@ -175,7 +247,8 @@ fun HomeScreen(
                                 .padding(horizontal = 16.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(Color.White)
-                                .padding(vertical = 12.dp, horizontal = 7.dp).clickable{
+                                .padding(vertical = 12.dp, horizontal = 7.dp)
+                                .clickable {
                                     navController.navigate(Screens.SearchScreen.route)
                                     Toast.makeText(context, "Search", Toast.LENGTH_SHORT).show()
                                 },
@@ -190,157 +263,151 @@ fun HomeScreen(
                             Text(stringResource(R.string.search_field_text))
                         }
 
-
                         // Banner Image - Half inside blue, half outside
                         Image(
-                            painter = painterResource(R.drawable.home_banner),
+                            painter = painterResource(R.drawable.banner_image),
                             contentDescription = "Home Banner",
                             modifier = Modifier
                                 .padding(horizontal = 16.dp)
                                 .width(378.dp)
-                                .height(116.dp) // Control height
-                                .offset(y = 35.dp), // Push half of the image outside
+                                .height(116.dp)
+                                .offset(y = 35.dp),
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(40.dp))
 
 
-                Spacer(
+                // Make both sections scrollable with a single ScrollView
+                val scrollState = rememberScrollState()
+                Column(
                     modifier = Modifier
-                        .height(20.dp)
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                ) {
 
-                )
-                Column(modifier = Modifier.padding(16.dp)) {
+                    // Tools Section
                     Text(
-                        stringResource(R.string.tools), fontSize = 26.sp,
+                        stringResource(R.string.tools),
+                        fontSize = 26.sp,
                         color = Color(0xFF1C1E21),
-                        fontWeight = FontWeight.Bold
-
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 16.dp)
                     )
-                    Spacer(
-                        modifier = Modifier
-                            .height(16.dp)
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    )
+                    // Tools items with horizontal scrolling
                     val toolItems = listOf(
-                        HomeItem("IMG to PDF", R.drawable.pdf_to_img_tool),
-                        HomeItem("PDF to IMG", R.drawable.img_to_pdf_tool),
-                        HomeItem("Scan to PDF", R.drawable.scan_to_pdf_tool),
-                        HomeItem("Edit DOC", R.drawable.edit_pdf_tool),
-                        HomeItem("Add Text", R.drawable.add_text_tool),
+                        HomeItem(pdfToImg, R.drawable.pdf_to_img_tool),
+                        HomeItem(imgToPdf, R.drawable.img_to_pdf_tool),
+                        HomeItem(scanToPdf, R.drawable.scan_to_pdf_tool),
+//                        HomeItem("Edit \nDOC", R.drawable.edit_pdf_tool),
+                        HomeItem(recycleBin, R.drawable.recycle_bin_tool),
                     )
 
                     LazyRow(
-
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.height(90.dp) // Fixed height for the row
                     ) {
                         items(toolItems.size) { index ->
                             ToolsItemCard(
                                 toolItems[index],
                                 onClick = {
                                     val fileType = when (toolItems[index].name) {
-                                        "IMG to PDF" -> "image/*"
-                                        "PDF to IMG" -> "application/pdf"
-                                        "Scan to PDF" -> "scan" // Add this line
+                                        imgToPdf -> "image/*"
+                                        pdfToImg -> "application/pdf"
+                                        scanToPdf -> "scan"
+                                        recycleBin -> "bin"
                                         else -> ""
                                     }
                                     when {
                                         fileType == "application/pdf" -> {
                                             navController.navigate(
-                                                Screens.ToolsScreen.createRoute(
-                                                    fileType
-                                                )
+                                                Screens.ToolsScreen.createRoute(fileType)
                                             )
                                         }
+
                                         fileType.startsWith("image") -> {
                                             navController.navigate(
-                                                Screens.ImagesScreen.createRoute(
-                                                    fileType
-                                                )
+                                                Screens.ImagesScreen.createRoute(fileType)
                                             )
                                         }
-                                        fileType == "scan" -> { // Add this block
+
+                                        fileType == "scan" -> {
                                             navController.navigate(Screens.ScanScreen.route)
                                         }
-                                    }
 
-                                }
+                                        fileType == "bin" -> {
+                                            navController.navigate(Screens.RecycleBinScreen.route)
+                                        }
+                                    }
+                                },
                             )
+
                         }
                     }
-                    Spacer(
-                        modifier = Modifier
-                            .height(16.dp)
 
-                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Document Section
                     Text(
-                        stringResource(R.string.document), fontSize = 26.sp,
+                        stringResource(R.string.document),
+                        fontSize = 26.sp,
                         color = Color(0xFF1C1E21),
-                        fontWeight = FontWeight.Bold
-
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 16.dp)
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
+                    // Document items without LazyColumn (to avoid nested scroll)
                     val documentItems = listOf(
-                        HomeItem("All files", R.drawable.all_files_doc, fileStats.allFilesCount),
-                        HomeItem("Excel Sheet", R.drawable.xls_files_docs, fileStats.xlsCount),
-
-                        HomeItem("PDF", R.drawable.pdf_files_doc, fileStats.pdfCount),
-                        HomeItem("Word", R.drawable.docx_files_doc, fileStats.docCount),
-                        HomeItem("Power point", R.drawable.ppt_files_doc, fileStats.pptCount),
-                        HomeItem("Image", R.drawable.image_files_doc, fileStats.imageCount),
-                        HomeItem("TXT", R.drawable.txt_files_doc, fileStats.txtCount),
-                        HomeItem("GIF", R.drawable.gif_files_doc, fileStats.gifCount),
-                        HomeItem("JSON", R.drawable.json_files_doc, fileStats.jsonCount),
-                        HomeItem("Videos", R.drawable.video_files_doc, fileStats.mp4Count),
+                        HomeItem(stringResource(R.string.all_files), R.drawable.all_files_doc, fileStats.allFilesCount),
+                        HomeItem(stringResource(R.string.excel_sheet), R.drawable.xls_files_docs, fileStats.xlsCount),
+                        HomeItem(stringResource(R.string.pdf), R.drawable.pdf_files_doc, fileStats.pdfCount),
+                        HomeItem(stringResource(R.string.word), R.drawable.docx_files_doc, fileStats.docCount),
+                        HomeItem(stringResource(R.string.ppt), R.drawable.ppt_files_doc, fileStats.pptCount),
+                        HomeItem(stringResource(R.string.image), R.drawable.image_files_doc, fileStats.imageCount),
+                        HomeItem(stringResource(R.string.txt), R.drawable.txt_files_doc, fileStats.txtCount),
+                        HomeItem(stringResource(R.string.gif), R.drawable.gif_files_doc, fileStats.gifCount),
+                        HomeItem(stringResource(R.string.json), R.drawable.json_files_doc, fileStats.jsonCount),
+                        HomeItem(stringResource(R.string.videos), R.drawable.video_files_doc, fileStats.mp4Count),
                     )
 
-                    LazyColumn(
-                        modifier = Modifier.padding(bottom = 16.dp)
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(bottom = 80.dp, start = 16.dp, end = 16.dp) // Add padding at the bottom
                     ) {
-                        items(documentItems.size) { index ->
+                        documentItems.forEach { item ->
                             HomeItemCard(
-                                documentItems[index],
+                                item,
                                 onClick = {
-                                    val fileType = when (documentItems[index].name) {
-                                        "All files" -> "*/*"
-                                        "Image" -> "image/*"
-                                        "Power point" -> "application/vnd.ms-powerpoint"
-                                        "TXT" -> "text/plain"
-                                        "PDF" -> "application/pdf"
-                                        "Excel Sheet" -> "application/vnd.ms-excel"
-                                        "Word" -> "application/msword"
-                                        "GIF" -> "image/gif"
-                                        "JSON" -> "application/json"
-                                        "Videos" -> "video/mp4"
+                                    val fileType = when (item.name) {
+                                        allFilesString -> "*/*"
+                                        imageString -> "image/*"
+                                        pptString -> "application/vnd.ms-powerpoint"
+                                        txtString -> "text/plain"
+                                        pdfString -> "application/pdf"
+                                        excelSheetString -> "application/vnd.ms-excel"
+                                        wordString -> "application/msword"
+                                        gifString -> "image/gif"
+                                        jsonString -> "application/json"
+                                        videosString -> "video/mp4"
                                         else -> ""
                                     }
                                     if (fileType.isNotEmpty()) {
-                                            navController.navigate(
-                                                Screens.DocumentScreen.createRoute(
-                                                    fileType
-                                                )
-                                            )
-
-
+                                        navController.navigate(
+                                            Screens.DocumentScreen.createRoute(fileType)
+                                        )
                                     }
-
                                 }
                             )
-                            if (index == documentItems.size - 1) {
-                                Spacer(modifier = Modifier.height(70.dp))
-                            }
                         }
                     }
-
-                    // Tools Section
-
-
+                    Spacer(modifier = Modifier.height(if (isAdVisible) 80.dp else 32.dp))
                 }
             }
         }
-
-
     }
 }
 

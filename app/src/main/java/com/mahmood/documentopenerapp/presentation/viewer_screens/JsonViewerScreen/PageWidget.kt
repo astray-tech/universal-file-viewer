@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -29,12 +30,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mahmood.documentopenerapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PageWidget(
+    fileName: String,
     context: Context,
     jsonUri: Uri,
     navController: NavHostController,
@@ -82,25 +88,44 @@ fun PageWidget(
                 )
             } else {
                 TopAppBar(
-                    title = { Text("JSON Viewer") },
+                    title = {
+                        Text(
+                            fileName, fontSize = 24.sp,
+                            modifier = Modifier.width(200.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = Color.Black,
+                        )
+                    },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(painter = painterResource(R.drawable.ic_back),
+                                contentDescription = "Back",
+                                tint = Color.Black,)
                         }
                     },
                     actions = {
                         IconButton(onClick = { isSearchActive = true }) {
-                            Icon(Icons.Default.Search, contentDescription = "Search")
+                            Icon(Icons.Default.Search, contentDescription = "Search",
+                                tint = Color.Black,
+                                )
                         }
                     }
                 )
             }
         }
     ) { paddingValues ->
-        Box(modifier = modifier.fillMaxSize().padding(paddingValues)) {
+        Box(modifier = modifier
+            .fillMaxSize()
+            .padding(paddingValues)) {
             when {
                 isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                error != null -> Text(text = "Error: $error", color = Color.Red, modifier = Modifier.align(Alignment.Center))
+                error != null -> Text(
+                    text = "Error: $error",
+                    color = Color.Red,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+
                 else -> JsonViewerWidget(
                     mainList = list,
                     searchText = searchText,

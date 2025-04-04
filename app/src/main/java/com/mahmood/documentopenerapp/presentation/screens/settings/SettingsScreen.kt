@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -58,14 +59,27 @@ fun Context.getActivity(): Activity? {
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    navController: NavHostController
+    navController: NavHostController,
+    isAdVisible: Boolean
 ) {
+
+    val keep_screen_on = stringResource(R.string.keep_screen_on)
+    val file_manager = stringResource(R.string.file_manager)
+    val share_app = stringResource(R.string.share_app)
+    val dark_mode = stringResource(R.string.dark_mode)
+    val language = stringResource(R.string.language)
+    val faq = stringResource(R.string.faq)
+    val request_new_feature = stringResource(R.string.request_new_feature)
+    val about = stringResource(R.string.about)
     val context = LocalContext.current
     val currentView = LocalView.current
     var showFeatureSheet by remember { mutableStateOf(false) }
     var showLanguageSheet by remember { mutableStateOf(false) }
     var isDarkThemeEnabled by remember { mutableStateOf(true) }
     var keepScreenOn by remember { mutableStateOf(false) }
+    val general = stringResource(R.string.general)
+    val display = stringResource(R.string.display)
+    val help = stringResource(R.string.help)
     val scrollState = rememberScrollState()
     LaunchedEffect(Unit) {
         keepScreenOn = OnboardingDataStore.getKeepScreenOn(context).first()
@@ -89,7 +103,7 @@ fun SettingsScreen(
                 ),
                 title = {
                     Text(
-                        "Settings",
+                        stringResource(R.string.settings),
                         fontSize = 24.sp,
                         color = Color.Black,
                     )
@@ -105,7 +119,7 @@ fun SettingsScreen(
                 .verticalScroll(scrollState)
         ) {
             Text(
-                text = "General",
+                text = general,
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
@@ -122,7 +136,7 @@ fun SettingsScreen(
             ) {
                 SettingsItem(
                     icon = R.drawable.ic_keep_screen_on,
-                    text = "Keep screen on",
+                    text = keep_screen_on,
                     trailingContent = {
                         Image(
                             painter = painterResource(
@@ -136,22 +150,22 @@ fun SettingsScreen(
                         )
                     }
                 )
-                SettingsItem(icon = R.drawable.ic_scan_setting, text = "Scan settings",
-                    onClick = {
-                        navController.navigate(Screens.ScanSettings.route)
-                    })
-                SettingsItem(icon = R.drawable.ic_file_manager, text = "File Manager", onClick = {
+//                SettingsItem(icon = R.drawable.ic_scan_setting, text = "Scan settings",
+//                    onClick = {
+//                        navController.navigate(Screens.ScanSettings.route)
+//                    })
+                SettingsItem(icon = R.drawable.ic_file_manager, text = file_manager, onClick = {
                     val intent = Intent(Intent.ACTION_GET_CONTENT)
                     intent.type = "*/*"  // For all file types
                     context.startActivity(Intent.createChooser(intent, "Choose File Manager"))
                 })
-                SettingsItem(icon = R.drawable.ic_share_app, text = "Share App", onClick = {
+                SettingsItem(icon = R.drawable.ic_share_app, text = share_app, onClick = {
                     shareApp(context)
                 })
             }
 
             Text(
-                text = "Display",
+                text = display,
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
@@ -166,7 +180,7 @@ fun SettingsScreen(
             SettingsSection() {
                 SettingsItem(
                     icon = R.drawable.ic_dark_mode,
-                    text = "Dark Mode",
+                    text = dark_mode,
                     trailingContent = {
                         Image(painter = painterResource(
                             id = if (isDarkThemeEnabled) R.drawable.switch_on
@@ -180,7 +194,7 @@ fun SettingsScreen(
 
                     }
                 )
-                SettingsItem(icon = R.drawable.ic_language, text = "Language",
+                SettingsItem(icon = R.drawable.ic_language, text = language,
                     onClick = {
                         showLanguageSheet = true
                     }
@@ -188,7 +202,7 @@ fun SettingsScreen(
                 )
             }
             Text(
-                text = "Help",
+                text = help,
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
@@ -202,20 +216,20 @@ fun SettingsScreen(
             SettingsSection(
 
             ) {
-                SettingsItem(icon = R.drawable.ic_faq, text = "FAQ",
+                SettingsItem(icon = R.drawable.ic_faq, text = faq,
                     onClick = {
                         navController.navigate(Screens.FaqScreen.route)
                     }
                 )
                 SettingsItem(
                     icon = R.drawable.ic_request_new_feature,
-                    text = "Request new feature",
+                    text = request_new_feature,
                     onClick = {
                         showFeatureSheet = true
                     })
-                SettingsItem(icon = R.drawable.ic_about, text = "About")
+                SettingsItem(icon = R.drawable.ic_about, text = about)
             }
-            Spacer(modifier = Modifier.height(58.dp))
+            Spacer(modifier = Modifier.height(if (isAdVisible) 100.dp else 58.dp))
 
         }
     }

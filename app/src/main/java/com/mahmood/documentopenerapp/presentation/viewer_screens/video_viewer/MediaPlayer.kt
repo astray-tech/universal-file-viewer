@@ -41,8 +41,10 @@ import kotlin.time.DurationUnit
 import kotlin.time.toDuration
 import androidx.compose.animation.core.*
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mahmood.documentopenerapp.R
 import com.mahmood.documentopenerapp.presentation.topbar.CenterAlignedTopBar
 
 /**
@@ -139,7 +141,8 @@ fun VideoPlayerScreen(
                     IconButton(onClick = {
                         navController.navigateUp()
                     }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back",
+                        Icon(painter = painterResource(R.drawable.ic_back),
+                            contentDescription = "Back",
                             tint = Color.Black,
                         )
                     }

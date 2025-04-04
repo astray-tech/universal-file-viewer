@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,16 +22,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mahmood.documentopenerapp.domain.model.HomeItem
+import com.mahmood.documentopenerapp.R
 
 @Composable
-fun HomeItemCard(homeItem: HomeItem, onClick: (String) -> Unit) {
-
+fun HomeItemCard(homeItem: HomeItem, onClick: (String) -> Unit,modifier: Modifier = Modifier) {
+    val files = stringResource(R.string.file)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .padding(vertical = 8.dp)
@@ -47,12 +50,13 @@ fun HomeItemCard(homeItem: HomeItem, onClick: (String) -> Unit) {
             Image(
                 painter = painterResource(id = homeItem.icon),
                 contentDescription = homeItem.name,
+
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = homeItem.name,
                 style = TextStyle(
-                    fontSize = 24.sp
+                    fontSize = 22.sp
                 ),
                 color = Color(0xFF4B4B4B),
 
@@ -62,9 +66,9 @@ fun HomeItemCard(homeItem: HomeItem, onClick: (String) -> Unit) {
             horizontalArrangement = Arrangement.End
         ) {
             Text(
-                text = "${homeItem.fileCount} files",
+                text = "${homeItem.fileCount} $files",
                 color = Color(0xFF4B4B4B),
-                fontSize = 18.sp
+                fontSize = 16.sp
             )
         }
     }
@@ -93,13 +97,15 @@ fun ToolsItemCard(homeItem: HomeItem, onClick: (String) -> Unit) {
         )
     ) {
         Row(
-            modifier = Modifier.padding(8.dp),
+            modifier = Modifier.fillMaxSize().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
                 painter = painterResource(id = homeItem.icon),
                 contentDescription = homeItem.name,
+                modifier = Modifier.width(60.dp).height(60.dp)
             )
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = homeItem.name,
                 style = TextStyle(

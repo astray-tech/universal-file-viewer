@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,8 +73,23 @@ fun FAQScreen(navController: NavHostController) {
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
-                items(3) { index ->
-                    ExpandableQuestionItem(question = "This is a question")
+                item {
+                    ExpandableQuestionItem(
+                        question = stringResource(R.string.faq_1),
+                        answer = stringResource(R.string.faq_answer_1)
+                    )
+                }
+                item {
+                    ExpandableQuestionItem(
+                        question = stringResource(R.string.faq_2),
+                        answer = stringResource(R.string.faq_answer_2)
+                    )
+                }
+                item {
+                    ExpandableQuestionItem(
+                        question = stringResource(R.string.faq_3),
+                        answer = stringResource(R.string.faq_answer_3)
+                    )
                 }
 
                 item {
@@ -87,8 +103,23 @@ fun FAQScreen(navController: NavHostController) {
                     )
                 }
 
-                items(3) { index ->
-                    ExpandableQuestionItem(question = "This is a question")
+                item {
+                    ExpandableQuestionItem(
+                        question = stringResource(R.string.faq_4),
+                        answer = stringResource(R.string.faq_answer_4)
+                    )
+                }
+                item {
+                    ExpandableQuestionItem(
+                        question = stringResource(R.string.faq_5),
+                        answer = stringResource(R.string.faq_answer_5)
+                    )
+                }
+                item {
+                    ExpandableQuestionItem(
+                        question = stringResource(R.string.faq_6),
+                        answer = stringResource(R.string.faq_answer_6)
+                    )
                 }
             }
 
@@ -116,7 +147,7 @@ fun FAQScreen(navController: NavHostController) {
 
 
 @Composable
-fun ExpandableQuestionItem(question: String) {
+fun ExpandableQuestionItem(question: String, answer: String) {
     var expanded by remember { mutableStateOf(false) }
 
     Box(
@@ -136,19 +167,20 @@ fun ExpandableQuestionItem(question: String) {
             ) {
                 Text(
                     text = question,
-                    fontSize = 22.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                     color = Color.Black
                 )
+                Spacer(modifier = Modifier.width(16.dp))
                 Icon(
-                    painter = painterResource(id = R.drawable.arrow_down), // Replace with your arrow down icon
+                    painter = painterResource(id = R.drawable.arrow_down),
                     contentDescription = "Expand",
                     modifier = Modifier
                         .width(11.dp)
                         .height(19.dp)
                         .graphicsLayer {
-                            rotationZ = if (expanded) 180f else 0f  // Rotates icon when expanded
+                            rotationZ = if (expanded) 180f else 0f
                         },
                     tint = Color(0xFF1C1E21)
                 )
@@ -156,16 +188,15 @@ fun ExpandableQuestionItem(question: String) {
 
             AnimatedVisibility(visible = expanded) {
                 Text(
-                    text = "Answer to the question goes here. " +
-                            " This is a placeholder for the actual answer text. Answer to the question goes here. This is a placeholder for the actual answer text.",
+                    text = answer,
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Black
-
                 )
             }
         }
     }
 }
+
 
 

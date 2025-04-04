@@ -19,6 +19,7 @@ import com.mahmood.documentopenerapp.domain.model.ImageToPdfState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -71,7 +72,9 @@ class ImageToPdfViewModel : ViewModel() {
             Log.d("ImageToPdfViewModel", "Updated state: allImages=${newList.size}, selectedImages=${selectedImageInfos.size}")
         }
     }
-
+    fun clearSelections() {
+        _state.update { it.copy(selectedImages = emptySet()) }
+    }
     // Helper function to get file name from URI
     private fun getFileName(uri: Uri, context: Context): String? {
         var result: String? = null

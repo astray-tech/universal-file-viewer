@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.mahmood.documentopenerapp.R
+import com.mahmood.documentopenerapp.ads.AdManager
 import com.mahmood.documentopenerapp.data.repositoryImpl.FileRepositoryImpl
 import com.mahmood.documentopenerapp.domain.model.FileInfo
 import com.mahmood.documentopenerapp.presentation.screens.documents_screen.DocumentRow
@@ -77,7 +79,8 @@ import java.util.Locale
 fun BookmarkScreen(
     modifier: Modifier = Modifier,
     navController: NavHostController,
-    viewModel: FileViewModel
+    viewModel: FileViewModel,
+    isAdVisible: Boolean
 ) {
     val context = LocalContext.current
     val fileRepository = FileRepositoryImpl(context)
@@ -126,6 +129,7 @@ fun BookmarkScreen(
 
     // State for sort by latest
     var sortByLatest by remember { mutableStateOf(false) }
+    val adManager = remember { AdManager(context) }
 
     // Filtered files based on search query
     val filteredFiles = remember(bookmarkedFiles, searchQuery) {
@@ -197,7 +201,7 @@ fun BookmarkScreen(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Search bookmarks") },
+                        placeholder = { Text(stringResource(R.string.search_bookmarks)) },
                         leadingIcon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_search),
@@ -234,7 +238,7 @@ fun BookmarkScreen(
                     ),
                     title = {
                         Text(
-                            "Bookmarks",
+                            stringResource(R.string.bookmark),
                             fontSize = 24.sp,
                             color = Color.Black,
                         )
@@ -349,7 +353,7 @@ fun BookmarkScreen(
                         )
 
                         Text(
-                            text = "Oh!",
+                            text = stringResource(R.string.oh),
                             modifier = Modifier.padding(top = 16.dp),
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold,
@@ -360,16 +364,19 @@ fun BookmarkScreen(
                             text = if (searchQuery.isNotEmpty())
                                 "No files matching \"$searchQuery\""
                             else
-                                "Seems like you have not bookmarked",
+                                stringResource(R.string.no_bookmark_text),
                             modifier = Modifier.padding(top = 8.dp),
-                            fontSize = 18.sp
+                            fontSize = 18.sp,
+                            color = Color.Black
                         )
 
                         if (searchQuery.isEmpty()) {
                             Text(
-                                text = "anything yet",
+                                text = stringResource(R.string.no_bookmark_text_2),
                                 modifier = Modifier.padding(top = 8.dp),
-                                fontSize = 18.sp
+                                fontSize = 18.sp,
+                                color = Color.Black
+
                             )
                         }
 
@@ -381,7 +388,7 @@ fun BookmarkScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = 16.dp)
-                            .padding(bottom = if (selectionBoxVisible) 80.dp else 0.dp)
+                            .padding(bottom = if (selectionBoxVisible || isAdVisible) 110.dp else 0.dp)
                     ) {
                         items(displayedFiles) { fileInfo ->
                             val isSelected = selectedFiles.contains(fileInfo.uri.toString())
@@ -406,13 +413,18 @@ fun BookmarkScreen(
                                     navController = navController,
                                     viewModel = viewModel,
                                     fileRepository = fileRepository,
-                                    isBookmarkScreen = true
+                                    isBookmarkScreen = true,
+                                    adManager = adManager
                                 )
                             }
                         }
+
                     }
+
                 }
             }
+
+
 
             // Selection actions box
             if (selectionBoxVisible) {

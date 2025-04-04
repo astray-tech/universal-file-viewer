@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.mahmood.documentopenerapp.R
+import com.mahmood.documentopenerapp.ads.AdManager
 import com.mahmood.documentopenerapp.data.repositoryImpl.FileRepositoryImpl
 import com.mahmood.documentopenerapp.domain.model.FileInfo
 import com.mahmood.documentopenerapp.presentation.screens.documents_screen.DocumentRow
@@ -73,6 +74,7 @@ fun SearchScreen(
     val searchQuery = remember { mutableStateOf("") }
     val isFocused = remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
+    val adManager = remember { AdManager(context) }
 
     // State for loading indication
     val isLoading = remember { mutableStateOf(true) }
@@ -137,19 +139,19 @@ fun SearchScreen(
     ) {
         // Top app bar with back button and title
         TopAppBar(
-            title = { Text("Search Files") },
+            title = { Text("Find your file") },
             navigationIcon = {
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        painter = painterResource(R.drawable.ic_back),
                         contentDescription = "Back"
                     )
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color(0xFF0554B9),
-                titleContentColor = Color.White,
-                navigationIconContentColor = Color.White
+                containerColor = Color(0xFFFFFFFF),
+                titleContentColor = Color.Black,
+                navigationIconContentColor = Color.Black
             )
         )
 
@@ -216,9 +218,9 @@ fun SearchScreen(
                     )
                 )
 
-                // Search dropdown (suggestions or recent searches)
+                // Search dropdown (only for search suggestions, not recent searches)
                 AnimatedVisibility(
-                    visible = isFocused.value,
+                    visible = isFocused.value && searchQuery.value.isNotEmpty(),
                     enter = expandVertically(),
                     exit = shrinkVertically()
                 ) {
@@ -230,96 +232,102 @@ fun SearchScreen(
                         color = Color.White,
                         shadowElevation = 4.dp
                     ) {
-                        if (searchQuery.value.isEmpty()) {
-                            // Show recent searches
-                            if (recentSearches.isNotEmpty()) {
-                                Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                                    Text(
-                                        text = "Recent Searches",
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                                    )
-
-                                    LazyColumn(
-                                        modifier = Modifier.heightIn(max = 300.dp)
-                                    ) {
-                                        items(recentSearches) { search ->
-                                            RecentSearchItem(
-                                                query = search,
-                                                onSearchClick = {
-                                                    searchQuery.value = search
-                                                    saveRecentSearch(context, search)
-                                                    // Refresh recent searches
-                                                    recentSearches.clear()
-                                                    recentSearches.addAll(getRecentSearches(context))
-                                                },
-                                                onDeleteClick = {
-                                                    removeRecentSearch(context, search)
-                                                    recentSearches.remove(search)
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    contentAlignment = Alignment.Center
+                        // Show search suggestions or loading
+                        if (isLoading.value) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(100.dp)
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Text("No recent searches")
+                                    CircularProgressIndicator(color = Color(0xFF0554B9))
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text("Loading files...", color = Color.Gray)
+                                }
+                            }
+                        } else if (searchResults.isNotEmpty()) {
+                            LazyColumn(
+                                modifier = Modifier.heightIn(max = 300.dp)
+                            ) {
+                                items(searchResults) { fileInfo ->
+                                    SearchResultItem(
+                                        fileInfo = fileInfo,
+                                        onClick = {
+                                            saveRecentSearch(context, searchQuery.value)
+                                            // Refresh recent searches
+                                            recentSearches.clear()
+                                            recentSearches.addAll(getRecentSearches(context))
+
+                                            // Open the file
+                                            val encodedUri = Uri.encode(fileInfo.uri.toString())
+                                            openFile(fileInfo, encodedUri, navController, context)
+                                        }
+                                    )
                                 }
                             }
                         } else {
-                            // Show search suggestions or loading
-                            if (isLoading.value) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(100.dp)
-                                        .padding(16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        CircularProgressIndicator(color = Color(0xFF0554B9))
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Text("Loading files...", color = Color.Gray)
-                                    }
-                                }
-                            } else if (searchResults.isNotEmpty()) {
-                                LazyColumn(
-                                    modifier = Modifier.heightIn(max = 300.dp)
-                                ) {
-                                    items(searchResults) { fileInfo ->
-                                        SearchResultItem(
-                                            fileInfo = fileInfo,
-                                            onClick = {
-                                                saveRecentSearch(context, searchQuery.value)
-                                                // Refresh recent searches
-                                                recentSearches.clear()
-                                                recentSearches.addAll(getRecentSearches(context))
-
-                                                // Open the file
-                                                val encodedUri = Uri.encode(fileInfo.uri.toString())
-                                                openFile(fileInfo, encodedUri, navController, context)
-                                            }
-                                        )
-                                    }
-                                }
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text("No results found")
-                                }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("No results found")
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        // Display recent searches section when search field is empty
+        if (searchQuery.value.isEmpty() && !isLoading.value) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            ) {
+                // Recent searches title
+                Text(
+                    text = "Recent Searches",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 19.sp,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+
+                if (recentSearches.isNotEmpty()) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(recentSearches) { search ->
+                            RecentSearchItem(
+                                query = search,
+                                onSearchClick = {
+                                    searchQuery.value = search
+                                    saveRecentSearch(context, search)
+                                    // Refresh recent searches
+                                    recentSearches.clear()
+                                    recentSearches.addAll(getRecentSearches(context))
+                                },
+                                onDeleteClick = {
+                                    removeRecentSearch(context, search)
+                                    recentSearches.remove(search)
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("No recent searches", color = Color.Gray)
                     }
                 }
             }
@@ -354,11 +362,13 @@ fun SearchScreen(
                             .padding(horizontal = 16.dp)
                     ) {
                         items(searchResults) { fileInfo ->
+
                             DocumentRow(
                                 fileInfo = fileInfo,
                                 navController = navController,
                                 viewModel = viewModel,
-                                fileRepository = fileRepository
+                                fileRepository = fileRepository,
+                                adManager = adManager,
                             )
                         }
                     }

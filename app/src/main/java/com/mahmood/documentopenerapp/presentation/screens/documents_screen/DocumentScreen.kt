@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,6 +33,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,7 +49,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,6 +63,7 @@ import com.mahmood.documentopenerapp.presentation.topbar.CenterAlignedTopBar
 import com.mahmood.documentopenerapp.presentation.viewModel.FileViewModel
 import com.mahmood.documentopenerapp.presentation.viewModel.ImageToPdfViewModel
 import com.mahmood.documentopenerapp.R
+import com.mahmood.documentopenerapp.ads.AdManager
 
 @Composable
 fun DocumentScreen(
@@ -70,16 +75,25 @@ fun DocumentScreen(
     val context = LocalContext.current
     val repoImpl = FileRepositoryImpl(context = context)
 
+    // Collect state
+    val files by viewModel.files.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val adManager = remember { AdManager(context) }
+
+    // Preload ads when screen is first loaded
+    LaunchedEffect(Unit) {
+        adManager.preloadAds()
+    }
+
+    // Load files when the screen is first displayed or fileType changes
     LaunchedEffect(fileType) {
         viewModel.loadFilesByType(fileType)
     }
 
-    val files by viewModel.files.collectAsState()
-
     Scaffold(
         topBar = {
             CenterAlignedTopBar(
-                title = "Documents",
+                title = stringResource(R.string.documents),
                 navController = navController
             )
         },
@@ -91,16 +105,59 @@ fun DocumentScreen(
                 .padding(paddingValues)
                 .padding(20.dp)
         ) {
-            if (files.isEmpty()) {
-                Text("No files found", modifier = Modifier.align(Alignment.CenterHorizontally))
+            if (isLoading) {
+                // Show loading indicator
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        CircularProgressIndicator(
+                            color = colorResource(R.color.dark_blue)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Loading files...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colorResource(R.color.dark_blue)
+                        )
+                    }
+                }
+            } else if (files.isEmpty()) {
+                // Show empty state
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "No files",
+                            modifier = Modifier.size(48.dp),
+                            tint = colorResource(R.color.dark_blue)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "No files found",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colorResource(R.color.dark_blue)
+                        )
+                    }
+                }
             } else {
+                // Show file list
                 LazyColumn {
                     items(files) { file ->
                         DocumentRow(
                             fileInfo = file,
                             navController = navController,
                             viewModel = viewModel,
-                            fileRepository = repoImpl
+                            fileRepository = repoImpl,
+                            adManager = adManager  ,
                         )
                     }
                 }
@@ -195,6 +252,9 @@ fun ImagesScreen(
     LaunchedEffect(fileType) {
         viewModel.loadFilesByType(fileType)
     }
+    LaunchedEffect(Unit) {
+        imageToPdfViewModel.clearSelections()
+    }
     val state = imageToPdfViewModel.state.collectAsState()
     val files by viewModel.files.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState() // Collect loading state
@@ -212,7 +272,7 @@ fun ImagesScreen(
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
-                            painter = painterResource(com.mahmood.documentopenerapp.R.drawable.ic_close),
+                            painter = painterResource(R.drawable.ic_close),
                             contentDescription = "Back",
                             tint = Color.Black
                         )

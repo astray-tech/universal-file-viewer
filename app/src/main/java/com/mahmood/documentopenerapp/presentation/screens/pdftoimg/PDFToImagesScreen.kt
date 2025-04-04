@@ -1,5 +1,6 @@
 package com.mahmood.documentopenerapp.presentation.screens.pdftoimg
 
+import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -12,11 +13,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -55,8 +59,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.google.android.gms.ads.rewarded.RewardedAd
 import com.mahmood.documentopenerapp.domain.model.PdfPage
 import com.mahmood.documentopenerapp.presentation.navigation.Screens
+import com.mahmood.documentopenerapp.presentation.screens.ImageToPdf.loadRewardedAd
+import com.mahmood.documentopenerapp.presentation.screens.ImageToPdf.prepareAndShowRewardedAd
 import com.mahmood.documentopenerapp.presentation.viewModel.PdfToImagesViewModel
 
 
@@ -70,11 +77,18 @@ fun PdfToImagesScreen(
     val context = LocalContext.current
     val selectedCount = viewModel.getSelectedPages().size
     var showFormatDialog by remember { mutableStateOf(false) }
+    var rewardedAd by remember { mutableStateOf<RewardedAd?>(null) }
+    var showAdLoadingScreen by remember { mutableStateOf(false) }
+    var selectedFormat by remember { mutableStateOf<ImageFormat?>(null) }
 
     LaunchedEffect(pdfUri) {
         pdfUri?.let { viewModel.loadPdfPages(context, uri = pdfUri) }
     }
-
+    LaunchedEffect(Unit) {
+        loadRewardedAd(context) { ad ->
+            rewardedAd = ad
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -146,11 +160,53 @@ fun PdfToImagesScreen(
         FormatSelectionDialog(
             onDismiss = { showFormatDialog = false },
             onFormatSelected = { format ->
-                viewModel.convertToImages(context, format)
-                navController.navigate(Screens.ConvertedImages.route)
                 showFormatDialog = false
+                showAdLoadingScreen = true
+                selectedFormat = format
+
+                // Prepare and show ad
+                prepareAndShowRewardedAd(
+                    context,
+                    rewardedAd,
+                    onAdReady = { ad ->
+                        showAdLoadingScreen = false
+                        ad.show(context as Activity) { rewardItem ->
+                            // Proceed with conversion after ad
+                            selectedFormat?.let { format ->
+                                viewModel.convertToImages(context, format)
+                                navController.navigate(Screens.ConvertedImages.route)
+                            }
+                        }
+                    },
+                    onAdFailed = {
+                        showAdLoadingScreen = false
+                        // Proceed with conversion directly if ad fails
+                        selectedFormat?.let { format ->
+                            viewModel.convertToImages(context, format)
+                            navController.navigate(Screens.ConvertedImages.route)
+                        }
+                    }
+                )
             }
         )
+    }
+    if (showAdLoadingScreen) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.5f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Preparing Ad...",
+                    color = Color.White,
+                    fontSize = 18.sp
+                )
+            }
+        }
     }
 }
 

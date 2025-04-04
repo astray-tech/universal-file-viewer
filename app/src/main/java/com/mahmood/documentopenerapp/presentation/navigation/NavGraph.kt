@@ -1,7 +1,9 @@
 package com.mahmood.documentopenerapp.presentation.navigation
 
+import android.app.Activity
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -15,21 +17,23 @@ import com.mahmood.documentopenerapp.data.database.AppDatabase
 import com.mahmood.documentopenerapp.data.repositoryImpl.FileRepositoryImpl
 import com.mahmood.documentopenerapp.data.repositoryImpl.TxtRepositoryImpl
 import com.mahmood.documentopenerapp.domain.repository.BookmarkRepository
+import com.mahmood.documentopenerapp.domain.repository.RecycleBinRepository
 import com.mahmood.documentopenerapp.domain.usecase.GetFileStatsUseCase
 import com.mahmood.documentopenerapp.domain.usecase.GetFilesWithUriUseCase
 import com.mahmood.documentopenerapp.domain.usecase.TxtFileViewerUseCase
 import com.mahmood.documentopenerapp.presentation.navigation.Screens.PDFViewerScreen
 import com.mahmood.documentopenerapp.presentation.screens.ImageToPdf.PdfScreen
 import com.mahmood.documentopenerapp.presentation.screens.ImageToPdf.ResultScreen
+import com.mahmood.documentopenerapp.presentation.screens.dialog.ExitDialog
 import com.mahmood.documentopenerapp.presentation.screens.documents_screen.DocumentScreen
 import com.mahmood.documentopenerapp.presentation.screens.documents_screen.ImagesScreen
 import com.mahmood.documentopenerapp.presentation.screens.documents_screen.ToolsScreen
-import com.mahmood.documentopenerapp.presentation.screens.excel.ExcelPCViewer
 import com.mahmood.documentopenerapp.presentation.screens.faq.FAQScreen
 import com.mahmood.documentopenerapp.presentation.screens.main.MainScreen
 import com.mahmood.documentopenerapp.presentation.screens.onboarding.WelcomeScreen
 import com.mahmood.documentopenerapp.presentation.screens.pdftoimg.ConvertedImagesScreen
 import com.mahmood.documentopenerapp.presentation.screens.pdftoimg.PdfToImagesScreen
+import com.mahmood.documentopenerapp.presentation.screens.recyclebin.RecycleBinScreen
 import com.mahmood.documentopenerapp.presentation.screens.scan_settings.ScanSetting
 import com.mahmood.documentopenerapp.presentation.screens.scan_to_pdf.PreviewScreen
 import com.mahmood.documentopenerapp.presentation.screens.scan_to_pdf.ScanScreen
@@ -40,6 +44,8 @@ import com.mahmood.documentopenerapp.presentation.viewModel.FileViewModel
 import com.mahmood.documentopenerapp.presentation.viewModel.ImageToPdfViewModel
 import com.mahmood.documentopenerapp.presentation.viewModel.PdfToImagesViewModel
 import com.mahmood.documentopenerapp.presentation.viewModel.PdfViewerViewModel
+import com.mahmood.documentopenerapp.presentation.viewModel.RecycleBinViewModel
+import com.mahmood.documentopenerapp.presentation.viewModel.RecycleBinViewModelFactory
 import com.mahmood.documentopenerapp.presentation.viewModel.fileViewModelFactory.FileViewModelFactory
 import com.mahmood.documentopenerapp.presentation.viewer_screens.ImageViewerScreen
 import com.mahmood.documentopenerapp.presentation.viewer_screens.JsonViewerScreen.PageWidget
@@ -58,12 +64,20 @@ fun NavGraph(
     val context = LocalContext.current
     val database = AppDatabase.getDatabase(context)
     val repository = FileRepositoryImpl(context = context)
+    val recycleBinRepository = RecycleBinRepository(
+        context = context,
+        recycleBinDao = database.recycleBinDao()
+    )
     val fileRepository = TxtRepositoryImpl(context = LocalContext.current)
     val txtFileViewerUseCase = remember { TxtFileViewerUseCase(fileRepository) }
     val bookmarkRepo = BookmarkRepository(
         database.bookmarkDao()
     )
-
+    val recycleBinViewModel: RecycleBinViewModel = viewModel(
+        factory = RecycleBinViewModelFactory(
+            repository = recycleBinRepository
+        )
+    )
     val pdfViewerViewModel: PdfViewerViewModel = viewModel()
     val pdfToImagesViewModel: PdfToImagesViewModel = viewModel()
     val imageToPdfViewModel: ImageToPdfViewModel = viewModel()
@@ -72,13 +86,12 @@ fun NavGraph(
         navController = navController,
         startDestination = Screens.SplashScreen.route,
     ) {
-//
         composable(route = Screens.SearchScreen.route) {
             val viewModel: FileViewModel =
                 viewModel(
                     factory = FileViewModelFactory(
                         repository,
-                        bookmarkRepository = bookmarkRepo
+                        bookmarkRepository = bookmarkRepo,
                     )
                 )
             SearchScreen(
@@ -92,7 +105,7 @@ fun NavGraph(
                 viewModel(
                     factory = FileViewModelFactory(
                         repository,
-                        bookmarkRepository = bookmarkRepo
+                        bookmarkRepository = bookmarkRepo,
                     )
                 )
             BookMarkSearchScreen(
@@ -106,6 +119,13 @@ fun NavGraph(
                 navController = navController
             )
         }
+        composable(route = Screens.RecycleBinScreen.route) {
+            RecycleBinScreen(
+                navController = navController,
+                viewModel = recycleBinViewModel
+            )
+        }
+
         composable(route = Screens.SplashScreen.route) {
             SplashScreen(
                 navController = navController
@@ -121,12 +141,13 @@ fun NavGraph(
                 viewModel(
                     factory = FileViewModelFactory(
                         repository,
-                        bookmarkRepository = bookmarkRepo
+                        bookmarkRepository = bookmarkRepo,
                     )
                 )
             MainScreen(
                 navController = navController,
-                viewModel = viewModel
+                viewModel = viewModel,
+                context = context
             )
         }
         composable(
@@ -138,7 +159,7 @@ fun NavGraph(
                 viewModel(
                     factory = FileViewModelFactory(
                         repository,
-                        bookmarkRepository = bookmarkRepo
+                        bookmarkRepository = bookmarkRepo,
                     )
                 )
             DocumentScreen(
@@ -157,7 +178,7 @@ fun NavGraph(
                 viewModel(
                     factory = FileViewModelFactory(
                         repository,
-                        bookmarkRepository = bookmarkRepo
+                        bookmarkRepository = bookmarkRepo,
                     )
                 )
             ImagesScreen(
@@ -189,6 +210,7 @@ fun NavGraph(
                 navController
             )
         }
+
         composable(
             "result_screen/{fileName}",
             arguments = listOf(navArgument("fileName") { type = NavType.StringType })
@@ -209,7 +231,7 @@ fun NavGraph(
                 viewModel(
                     factory = FileViewModelFactory(
                         repository,
-                        bookmarkRepository = bookmarkRepo
+                        bookmarkRepository = bookmarkRepo,
                     )
                 )
             ToolsScreen(
@@ -292,6 +314,7 @@ fun NavGraph(
                 context = context,
                 jsonUri = Uri.parse(decodedUri),
                 navController = navController,
+                fileName = fileName,
             )
         }
         composable(
@@ -308,23 +331,24 @@ fun NavGraph(
             GifImage(
                 gifUri = Uri.parse(decodedUri),
                 navController = navController,
+                fileName = fileName,
             )
         }
-        composable(
-            route = Screens.XlsViewerScreen.route,
-            arguments = listOf(
-                navArgument("encodedUri") { type = NavType.StringType },
-                navArgument("fileName") { type = NavType.StringType }
-
-            )) { backStackEntry ->
-            val encodedUri = backStackEntry.arguments?.getString("encodedUri") ?: ""
-            val fileName = backStackEntry.arguments?.getString("fileName") ?: "TXT Viewer"
-
-            val decodedUri = Uri.decode(encodedUri)
-            ExcelPCViewer(
-                uri = Uri.parse(decodedUri),
-            )
-        }
+//        composable(
+//            route = Screens.XlsViewerScreen.route,
+//            arguments = listOf(
+//                navArgument("encodedUri") { type = NavType.StringType },
+//                navArgument("fileName") { type = NavType.StringType }
+//
+//            )) { backStackEntry ->
+//            val encodedUri = backStackEntry.arguments?.getString("encodedUri") ?: ""
+//            val fileName = backStackEntry.arguments?.getString("fileName") ?: "TXT Viewer"
+//
+//            val decodedUri = Uri.decode(encodedUri)
+//            ExcelPCViewer(
+//                uri = Uri.parse(decodedUri),
+//            )
+//        }
 
         composable(
             route = Screens.ImgViewerScreen.route,
@@ -340,6 +364,7 @@ fun NavGraph(
             ImageViewerScreen(
                 imageUri = Uri.parse(decodedUri),
                 navController = navController,
+                fileName = fileName,
             )
         }
         composable(
