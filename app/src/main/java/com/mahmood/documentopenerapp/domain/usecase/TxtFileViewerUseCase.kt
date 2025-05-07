@@ -4,7 +4,6 @@ import android.net.Uri
 import com.mahmood.documentopenerapp.domain.repository.TxtViewerRepository
 
 class TxtFileViewerUseCase(private val fileRepository: TxtViewerRepository) {
-
     fun getFileContent(uri: Uri): String {
         return fileRepository.readTextFile(uri)
     }
