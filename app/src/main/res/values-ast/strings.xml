@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DocumentOpenerApp</string>
-    <string name="welcome_message">Bienveníu a [App Name]</string>
+    <string name="app_name">Universal File Viewer</string>
+    <string name="welcome_message">Bienveníu a Universal File Viewer</string>
     <string name="welcome_message_desc">Abre, edita y xestiona los tos ficheros de manera fácil y rápida. Accede a ficheros dende\'l to dispositivu o la nube con soporte para múltiples formatos.</string>
     <string name="edit_message">Edita con Precisión</string>
     <string name="getStarted_message">¡Entama güei!</string>

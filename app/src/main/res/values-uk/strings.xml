@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">DocumentOpenerApp</string>
-    <string name="welcome_message">Ласкаво просимо до [App Name]</string>
+    <string name="app_name">Universal File Viewer</string>
+    <string name="welcome_message">Ласкаво просимо до Universal File Viewer</string>
     <string name="welcome_message_desc">Легко відкривайте, редагуйте та керуйте своїми файлами в одному місці. Швидкий доступ до файлів з пристрою або хмари з підтримкою різних форматів.</string>
     <string name="edit_message">Редагуйте з точністю</string>
     <string name="getStarted_message">Почніть зараз!</string>

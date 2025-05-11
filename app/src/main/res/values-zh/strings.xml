@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">文档打开器应用</string>
+    <string name="app_name">Universal File Viewer</string>
 
-    <string name="welcome_message">欢迎来到 [App Name]</string>
+    <string name="welcome_message">欢迎来到 Universal File Viewer</string>
     <string name="welcome_message_desc">轻松打开、编辑和管理您的文件，一站式操作。支持多种格式，可快速访问本地或云端文件。</string>
     <string name="edit_message">精准编辑</string>
     <string name="getStarted_message">立即开始！</string>
