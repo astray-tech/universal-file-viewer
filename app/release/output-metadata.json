@@ -4,15 +4,15 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.mahmood.documentopenerapp",
+  "applicationId": "com.mahmood.universalFileViewer",
   "variantName": "release",
   "elements": [
     {
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 1,
-      "versionName": "1.0",
+      "versionCode": 8,
+      "versionName": "1.0.8",
       "outputFile": "app-release.apk"
     }
   ],

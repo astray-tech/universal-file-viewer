@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "451478790096",
+    "project_id": "universal-file-viewer",
+    "storage_bucket": "universal-file-viewer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:451478790096:android:347bb23d313190a1ede3d5",
+        "android_client_info": {
+          "package_name": "com.mahmood.universalFileViewer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDSyJEj7gqQqFWSv_2KgMjj0He79SoXm2k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

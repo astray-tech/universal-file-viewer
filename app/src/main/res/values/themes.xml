@@ -2,7 +2,11 @@
 <resources>
 
     <style name="Theme.DocumentOpenerApp" parent="Theme.Material3.Dark.NoActionBar" >
-        <item name="android:windowIsTranslucent">true</item>
-
+<!--        <item name="android:windowDisablePreview">true</item>-->
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowDisablePreview">true</item>
     </style>
 </resources>
